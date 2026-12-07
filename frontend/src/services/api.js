@@ -334,7 +334,15 @@ export const api = {
       method: "PUT",
       json: data,
     }),
+  updateProfilePhoto: (file) => {
+    const form = new FormData();
+    form.append("profile_photo", file);
 
+    return request("/api/user/profile/photo", {
+      method: "POST",
+      form,
+    });
+  },
   // ===================================================
   // USER EMERGENCIES
   // ===================================================

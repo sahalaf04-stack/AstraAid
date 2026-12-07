@@ -8,6 +8,7 @@ import {
   Droplet,
   Mail,
   CalendarDays,
+  Camera,
 } from "lucide-react";
 
 import { api } from "../services/api.js";
@@ -33,6 +34,7 @@ export default function Profile() {
 
   const [msg, setMsg] = useState({ type: "", text: "" });
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   if (!user) {
     return <div className="page-loading">{t("loading")}</div>;
@@ -41,11 +43,61 @@ export default function Profile() {
   const set = (k) => (e) =>
     setF((prev) => ({ ...prev, [k]: e.target.value }));
 
+  // CHANGE PROFILE PHOTO
+  const changePhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setMsg({
+        type: "error",
+        text: "Please select a JPG, PNG or WEBP image.",
+      });
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setMsg({
+        type: "error",
+        text: "Photo must be smaller than 2 MB.",
+      });
+      return;
+    }
+
+    setPhotoBusy(true);
+    setMsg({ type: "", text: "" });
+
+    try {
+      const updated = await api.updateProfilePhoto(file);
+
+      setUser(updated);
+
+      setMsg({
+        type: "ok",
+        text: "Profile picture updated successfully!",
+      });
+    } catch (err) {
+      setMsg({
+        type: "error",
+        text: err.message,
+      });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  // UPDATE PROFILE DETAILS
   const save = async (e) => {
     e.preventDefault();
 
-    if (f.full_name.trim().length < 2)
-      return setMsg({ type: "error", text: t("fullNameError") });
+    if (f.full_name.trim().length < 2) {
+      return setMsg({
+        type: "error",
+        text: t("fullNameError"),
+      });
+    }
 
     if (
       !PHONE_RE.test(cleanPhone(f.phone)) ||
@@ -57,8 +109,12 @@ export default function Profile() {
       });
     }
 
-    if (f.address.trim().length < 5)
-      return setMsg({ type: "error", text: t("addressError") });
+    if (f.address.trim().length < 5) {
+      return setMsg({
+        type: "error",
+        text: t("addressError"),
+      });
+    }
 
     setBusy(true);
     setMsg({ type: "", text: "" });
@@ -73,9 +129,16 @@ export default function Profile() {
       });
 
       setUser(updated);
-      setMsg({ type: "ok", text: t("profileUpdated") });
+
+      setMsg({
+        type: "ok",
+        text: t("profileUpdated"),
+      });
     } catch (err) {
-      setMsg({ type: "error", text: err.message });
+      setMsg({
+        type: "error",
+        text: err.message,
+      });
     } finally {
       setBusy(false);
     }
@@ -96,9 +159,7 @@ export default function Profile() {
 
           <h1>{t("yourProfile")}</h1>
 
-          <p>
-            {t("profileDescription")}
-          </p>
+          <p>{t("profileDescription")}</p>
         </div>
 
         <div className="astra-subpage-hero-icon">
@@ -108,6 +169,8 @@ export default function Profile() {
 
       <div className="astra-profile-grid">
 
+        {/* PROFILE SUMMARY */}
+
         <section className="astra-profile-card astra-profile-summary">
 
           <div className="astra-profile-avatar">
@@ -116,6 +179,41 @@ export default function Profile() {
               name={user.full_name}
               size={140}
             />
+
+            {/* CHANGE PHOTO BUTTON */}
+
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+                marginTop: "14px",
+                padding: "10px 16px",
+                borderRadius: "10px",
+                cursor: photoBusy ? "wait" : "pointer",
+                background: "#b91c1c",
+                color: "white",
+                fontWeight: 600,
+                opacity: photoBusy ? 0.6 : 1,
+              }}
+            >
+              {photoBusy ? (
+                <Loader2 size={17} className="spin" />
+              ) : (
+                <Camera size={17} />
+              )}
+
+              {photoBusy ? "Uploading..." : "Change Photo"}
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={changePhoto}
+                disabled={photoBusy}
+                hidden
+              />
+            </label>
           </div>
 
           <h2>{user.full_name}</h2>
@@ -143,6 +241,8 @@ export default function Profile() {
 
         </section>
 
+        {/* EDIT PROFILE FORM */}
+
         <form
           className="astra-profile-card astra-profile-form"
           onSubmit={save}
@@ -163,6 +263,7 @@ export default function Profile() {
 
             <label className="astra-profile-field">
               <span>{t("fullName")}</span>
+
               <input
                 value={f.full_name}
                 onChange={set("full_name")}
@@ -171,7 +272,11 @@ export default function Profile() {
 
             <label className="astra-profile-field">
               <span>{t("emailCannotChange")}</span>
-              <input value={user.email} disabled />
+
+              <input
+                value={user.email}
+                disabled
+              />
             </label>
 
             <label className="astra-profile-field">

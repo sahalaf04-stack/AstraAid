@@ -1,0 +1,46 @@
+# Node.js
+node_modules/
+dist/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Uploaded user files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Private voice recordings
+backend/private_voice_recordings/
+
+# IDE files
+.vscode/
+.idea/
+
+# Local backups
+backup_before_smart_dispatch_20261130_205458/
+# Old project backups
+frontend/src-backup/
+frontend/*backup*/
+**/*.backup
+**/*.bak
+
+# Android build output
+frontend/android/.gradle/
+frontend/android/**/build/
+# All backup files
+**/*backup*
+**/*.bak
+# Android project (not needed for website deployment)
+frontend/android/

@@ -1,0 +1,17 @@
+{
+  "name": "AstraAid | Smart Emergency Response & Help Platform",
+  "short_name": "AstraAid",
+  "description": "AstraAid is a smart emergency response platform for reporting medical, fire, accident and police emergencies.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#C8102E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
